@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pyarrow as pa
 import pytest
 
-from dspy_lancedb_memory.reranking import LiteLLMReranker
+from dspy_lancedb_memory.reranking import LiteLLMReranker, rerank
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -462,3 +463,28 @@ class TestRerankInterface:
         mock_merge.assert_called_once()
         # _keep_relevance_score should be called
         mock_keep.assert_called_once()
+
+
+# ---------------------------------------------------------------------------
+# rerank (lazy litellm import)
+# ---------------------------------------------------------------------------
+
+
+class TestRerankModuleFunction:
+    def test_delegates_to_litellm_rerank(self):
+        import sys
+        import types
+
+        fake_result = {"results": []}
+        fake_litellm: Any = types.ModuleType("litellm")
+        fake_litellm.rerank = MagicMock(return_value=fake_result)
+
+        with patch.dict(sys.modules, {"litellm": fake_litellm}):
+            result = rerank(
+                model="cohere/rerank-english-v3.0", query="q", documents=["d"]
+            )
+
+        assert result == fake_result
+        fake_litellm.rerank.assert_called_once_with(
+            model="cohere/rerank-english-v3.0", query="q", documents=["d"]
+        )

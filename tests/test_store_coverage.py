@@ -940,7 +940,7 @@ def test_search_memories_with_min_relevance_score(store):
 
 
 def test_get_or_create_table_with_dimension_mismatch(tmp_path):
-    """Test table recreation when vector dimension doesn't match."""
+    """A dimension mismatch raises instead of dropping existing memory data."""
     # Create a store with dimension 3
     store1 = StubMemoryStore(
         uri=str(tmp_path),
@@ -953,21 +953,19 @@ def test_get_or_create_table_with_dimension_mismatch(tmp_path):
         memory_type="semantic",
     )
 
-    # Create another store with different dimension - should recreate table
-    different_embeddings = {"test": [1.0, 0.0]}
-    store2 = LanceDSPyMemoryStore(
-        uri=str(tmp_path),
-        table_name="memories",
-        embedding_lm=SimpleNamespace(model="test-model"),
-        embedding_dim=2,
-        reranker=None,
-    )
-    # Override _embed to use our test embeddings
-    store2._embed = lambda text: different_embeddings.get(text, [0.5, 0.5])  # ty:ignore[invalid-assignment]
-    store2.table = store2._get_or_create_table()
+    # Create another store with different dimension - must refuse to recreate
+    with pytest.raises(ValueError, match="vector dimension"):
+        LanceDSPyMemoryStore(
+            uri=str(tmp_path),
+            table_name="memories",
+            embedding_lm=SimpleNamespace(model="test-model"),
+            embedding_dim=2,
+            reranker=None,
+        )
 
-    # Table should have been recreated with new dimension
-    assert store2.embedding_dim == 2
+    # The original table and its data must be intact
+    assert store1.get_memory(memory_id=store1.list_memories(user_id="user-1")[0].id)
+    assert len(store1.list_memories(user_id="user-1")) == 1
 
 
 # ---------------------------------------------------------------------------
