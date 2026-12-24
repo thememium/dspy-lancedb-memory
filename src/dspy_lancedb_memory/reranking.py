@@ -5,9 +5,15 @@ from typing import Any
 import httpx
 import pyarrow as pa
 from lancedb.rerankers import Reranker
-from litellm import rerank
 
 logger = logging.getLogger("dspy_lancedb_memory")
+
+
+def rerank(*args: Any, **kwargs: Any) -> Any:
+    """Call ``litellm.rerank`` without importing LiteLLM until first use."""
+    from litellm import rerank as litellm_rerank
+
+    return litellm_rerank(*args, **kwargs)
 
 
 _LITELLM_RERANK_PROVIDERS = frozenset(

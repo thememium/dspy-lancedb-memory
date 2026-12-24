@@ -430,17 +430,13 @@ class LanceDSPyMemoryStore:
             table = self.db.open_table(self.table_name)
             existing_dim = self._get_vector_dim(table)
             if existing_dim is not None and existing_dim != self.embedding_dim:
-                logger.warning(
-                    "Table %r vector dimension (%d) does not match embedding_dim (%d); "
-                    "dropping and recreating.",
-                    self.table_name,
-                    existing_dim,
-                    self.embedding_dim,
+                raise ValueError(
+                    f"Table {self.table_name!r} vector dimension ({existing_dim}) "
+                    f"does not match embedding_dim ({self.embedding_dim}); "
+                    "refusing to drop and recreate existing memory data."
                 )
-                self.db.drop_table(self.table_name)
-            else:
-                self._ensure_fts_index(table)
-                return table
+            self._ensure_fts_index(table)
+            return table
 
         schema = pa.schema(
             [
