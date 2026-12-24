@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.1.15 (2026-12-24)
+
+[Compare changes](https://github.com/thememium/dspy-lancedb-memory/compare/v0.1.14...v0.1.15)
+
+### 🩹 Fixes
+
+- **memory**: protect table from accidental drop and lazy load rerank ([a83954e](https://github.com/thememium/dspy-lancedb-memory/commit/a83954eac39a4adb94470c6d452f092ed593f6a1))
+
+### ✅ Tests
+
+- improve reranking tests and enforce dimension mismatch check ([1b5812c](https://github.com/thememium/dspy-lancedb-memory/commit/1b5812c88c80cb67499ff4736dc089cc721158bc))
+
+### Contributors
+
+- Edward Boswell <thememium@gmail.com>
+
 ## v0.1.14 (2026-11-22)
 
 [Compare changes](https://github.com/thememium/dspy-lancedb-memory/compare/v0.1.13...v0.1.14)
